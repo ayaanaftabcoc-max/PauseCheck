@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pause Check – check a scary message before you act</title>
+<meta name="description" content="Pause Check helps you spot warning signs in a message, and gives clear steps if a relative seems to need money urgently.">
+<style>
+:root{--bg:#EAF2F4;--ink:#0F2742;--mut:#3C4F66;--card:#fff;--line:#C4D3DA;--brand:#0A6C7A;--brand-d:#07505A;--pulse:#FFD84D;
+--hi:#A4160F;--hib:#FDE9E7;--mid:#7A4300;--midb:#FFF1CC;--lo:#124E8C;--lob:#E3EEFB}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+background-image:radial-gradient(#b9ccd3 1px,transparent 1px);background-size:26px 26px}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(2.1rem,6.5vw,3.6rem);font-weight:850}
+h2{font-size:clamp(1.55rem,4.5vw,2.2rem);font-weight:800}
+h3{font-size:1.25rem}
+p{margin:0 0 1em;max-width:62ch}
+a{color:var(--brand-d);font-weight:600}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:12px 16px;z-index:99}
+.skip:focus{left:8px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{padding:16px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:850;font-size:1.4rem;letter-spacing:-.02em}
+.logo svg{width:38px;height:38px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 24px;border-radius:14px;border:3px solid var(--ink);
+font:inherit;font-weight:750;cursor:pointer;background:var(--card);color:var(--ink);text-decoration:none}
+.btn.main{background:var(--brand);border-color:var(--brand-d);color:#fff}
+.btn.call{background:var(--pulse);box-shadow:0 5px 0 var(--ink)}
+.btn.main:hover{background:var(--brand-d)}
+.btn:active{transform:translateY(2px)}
+.hero{display:grid;gap:28px;padding:20px 0 40px;align-items:center}
+@media(min-width:820px){.hero{grid-template-columns:1.15fr .85fr}}
+.hero p.lead{font-size:1.25rem;color:var(--mut)}
+.radar{width:100%;max-width:340px;justify-self:center}
+.radar .sweep{transform-origin:150px 150px;animation:spin 7s linear infinite}
+.radar .ring{animation:breathe 4s ease-in-out infinite;transform-origin:150px 150px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{opacity:.45}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:24px;margin-bottom:24px}
+.sec{padding:34px 0}
+textarea{width:100%;min-height:170px;font:inherit;padding:16px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);resize:vertical}
+label.big{display:block;font-weight:800;font-size:1.2rem;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
+.chip{min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--brand);background:#fff;color:var(--brand-d);font:inherit;font-weight:650;cursor:pointer}
+.chip:hover{background:#d9eef0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{font-size:.95rem;color:var(--mut)}
+.err{color:var(--hi);font-weight:700;min-height:1.6em}
+.scanbox{position:relative;overflow:hidden;border:3px solid var(--ink);border-radius:20px;background:#fff;padding:26px;margin:20px 0}
+.scanbox::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:sweep 1.8s ease-in-out infinite}
+@keyframes sweep{to{top:calc(100% - 5px)}}
+.scanbox ul{list-style:none;padding:0;margin:12px 0 16px}
+.scanbox li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;padding:3px 0;color:var(--mut)}
+.scanbox li.on{color:var(--ink);font-weight:700}
+.scanbox li.on::before{content:"> "}
+.band{display:flex;gap:16px;align-items:flex-start;padding:22px;border-radius:20px;border:4px solid;margin-bottom:18px;animation:rise .5s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.band .ico{font-size:2.4rem;line-height:1}
+.band h2{margin:0 0 6px}
+.band p{margin:0}
+.band.hi{background:var(--hib);border-color:var(--hi);color:#5C0B07}
+.band.mid{background:var(--midb);border-color:var(--mid);color:#4A2800}
+.band.lo{background:var(--lob);border-color:var(--lo);color:#0A2E55}
+.score{font-size:1rem;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.score strong{font-size:1.3rem}
+.bar{height:10px;border-radius:6px;background:#dbe6ea;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .8s ease}
+ul.pts{padding-left:1.2em}
+ul.pts li{margin-bottom:.5em}
+.grid{display:grid;gap:14px}
+@media(min-width:700px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+.step{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:22px}
+.step b.n{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:1.4rem;margin-bottom:10px}
+.step h3{font-size:1.4rem}
+.safe{background:var(--pulse);border:3px solid var(--ink);border-radius:20px;padding:22px}
+.help{background:#fff;border:3px dashed var(--ink);border-radius:16px;padding:18px;margin-top:18px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:20px}
+.ov[hidden]{display:none}
+.ov .in{max-width:720px;margin:0 auto;padding-top:12px}
+.ov .big{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:850;line-height:1.2;margin:14px 0 18px}
+.prog{font-weight:700;color:var(--mut)}
+footer{padding:30px 0 60px;font-size:.95rem;color:var(--mut)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="wrap">
+<div class="logo" aria-label="Pause Check">
+<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0F2742"/><rect x="13" y="11" width="5" height="18" rx="2" fill="#FFD84D"/><rect x="22" y="11" width="5" height="18" rx="2" fill="#FFD84D"/></svg>
+<span>Pause Check</span></div>
+</div></header>
+
+<main id="main">
+<div class="wrap">
+<section class="hero" aria-labelledby="h1">
+<div>
+<h1 id="h1">Someone urgently asking for money? Pause first.</h1>
+<p class="lead">Paste the message you got. Pause Check points out warning signs and tells you the next safe step. Scams work by rushing you, so slow down.</p>
+<div class="row">
+<a class="btn main" href="#check">Check a message</a>
+<button class="btn call" id="callBtn" type="button">I’m on a call right now</button>
+</div>
+</div>
+<svg class="radar" viewBox="0 0 300 300" role="img" aria-label="Decorative scanning radar">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#0A6C7A" stop-opacity="0"/><stop offset="1" stop-color="#0A6C7A" stop-opacity=".55"/></linearGradient></defs>
+<circle cx="150" cy="150" r="140" fill="#fff" stroke="#0F2742" stroke-width="3"/>
+<circle class="ring" cx="150" cy="150" r="100" fill="none" stroke="#0A6C7A" stroke-width="2" stroke-dasharray="4 8"/>
+<circle class="ring" cx="150" cy="150" r="60" fill="none" stroke="#0A6C7A" stroke-width="2" stroke-dasharray="4 8"/>
+<g class="sweep"><path d="M150 150 L150 10 A140 140 0 0 1 270 80 Z" fill="url(#g)"/></g>
+<circle cx="150" cy="150" r="30" fill="#FFD84D" stroke="#0F2742" stroke-width="3"/>
+<rect x="141" y="138" width="6" height="24" rx="2" fill="#0F2742"/><rect x="153" y="138" width="6" height="24" rx="2" fill="#0F2742"/>
+<circle cx="215" cy="95" r="7" fill="#A4160F"/><circle cx="95" cy="205" r="6" fill="#7A4300"/>
+</svg>
+</section>
+
+<section class="sec" id="check" aria-labelledby="h-check">
+<div class="card">
+<h2 id="h-check">Check something suspicious</h2>
+<label class="big" for="msg">Paste the message or what the caller said</label>
+<textarea id="msg" placeholder="Paste a text, WhatsApp message, email, or type what the caller asked you to do."></textarea>
+<p class="note" style="margin-top:8px">Voice notes, photos and videos can’t be checked here. If you got one, type what it asked you to do. A voice or face that looks real is never proof of who it is.</p>
+<p class="note" style="margin:14px 0 0"><b>Not sure what to paste? Try an example:</b></p>
+<div class="chips" role="group" aria-label="Examples">
+<button class="chip" type="button" data-ex="fam">Relative in an accident</button>
+<button class="chip" type="button" data-ex="arrest">“Police” video call</button>
+<button class="chip" type="button" data-ex="kyc">Bank KYC message</button>
+<button class="chip" type="button" data-ex="parcel">Courier parcel</button>
+<button class="chip" type="button" data-ex="ok">An ordinary message</button>
+</div>
+<div class="row">
+<button class="btn main" id="go" type="button">Check this message</button>
+<button class="btn" id="clear" type="button">Clear</button>
+</div>
+<p class="err" id="err" role="alert"></p>
+<p class="note"><b>Prototype notice:</b> your text is checked by fixed rules on your device and, when it is available, by an AI service (Google Gemini). Either can miss things or be wrong. The example messages above are samples written for this demo.</p>
+</div>
+
+<div class="scanbox" id="scan" hidden aria-live="polite">
+<h3>Looking for warning signs…</h3>
+<ul id="scanSteps"></ul>
+<button class="btn" id="skip" type="button">Skip to result</button>
+</div>
+
+<div id="result" tabindex="-1" aria-live="polite"></div>
+</section>
+
+<section class="sec" id="family" aria-labelledby="h-fam">
+<h2 id="h-fam">A call says a relative needs money fast</h2>
+<p>This is one of the most common scams. The caller may sound exactly like someone you love, because voices can be copied. A familiar voice or face is not proof.</p>
+<div class="grid three">
+<div class="step"><b class="n">1</b><h3>Pause</h3><p>Don’t send money. Don’t share passwords, OTPs or verification codes.</p></div>
+<div class="step"><b class="n">2</b><h3>Hang up and call back</h3><p>End the call. Call your relative on a number you already have saved or know is genuine.</p></div>
+<div class="step"><b class="n">3</b><h3>Ask another family member</h3><p>Can’t reach them? Ask a trusted relative to check the story with you.</p></div>
+</div>
+<div class="safe" style="margin-top:18px">
+<h3>Pick a family safe word today</h3>
+<p style="margin:0">Agree on one secret word that only your family knows. If a caller in “trouble” can’t say it, hang up and call back on a saved number. Never say the word first.</p>
+</div>
+</section>
+
+<section class="sec" id="privacy" aria-labelledby="h-priv">
+<div class="card">
+<h2 id="h-priv">Privacy note</h2>
+<p>What you type is checked by rules in your browser. It is also sent, through this site’s server, to Google’s Gemini AI service for analysis. Our code does not save it. Google’s own terms apply to what it receives, and on some plans Google may use inputs to improve its products. Please don’t paste OTPs, passwords, PINs or full card numbers.</p>
+<p style="margin:0">If you use the Share buttons, your message goes to the app you choose, such as WhatsApp. That app has its own privacy rules.</p>
+</div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">
+<p>Pause Check helps you pause and check. It can’t stop a scam, listen to calls, or promise that anything is genuine or safe. It is not a substitute for your bank or the police. Pause Check is a prototype built for the PromptWars Fraud Shield challenge.</p>
+</div></footer>
+
+<div class="ov" id="call" role="dialog" aria-modal="true" aria-labelledby="callTitle" hidden>
+<div class="in">
+<p class="prog" id="prog"></p>
+<h2 class="sr" id="callTitle" style="position:absolute;left:-999px">Call help</h2>
+<p class="big" id="callText" aria-live="polite"></p>
+<p id="callSub"></p>
+<div class="row" style="margin-top:22px">
+<button class="btn" id="back" type="button">Back</button>
+<button class="btn main" id="next" type="button">Next</button>
+<button class="btn" id="close" type="button">Close</button>
+</div>
+<p class="note" style="margin-top:24px">There is no timer here. Take your time. This page can’t hear or stop your call. It only gives you steps to follow.</p>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var EX={
+fam:"Hello Papa, I had an accident and I’m at the police station. This is my new number, my phone broke. Please send ₹40,000 on UPI right now and don’t tell Mummy, she will panic.",
+arrest:"This is Inspector Rao from CBI. Your Aadhaar is linked to a money laundering case and there is an arrest warrant. Do not disconnect this video call. Stay on the line and transfer ₹2 lakh to the RBI verification account to clear your name.",
+kyc:"Dear customer, your bank account will be blocked today. Update your KYC immediately: http://sbi-kyc-update.xyz and enter your OTP to confirm.",
+parcel:"Your courier parcel is held at customs. It contains illegal items. Pay a fee of Rs 4,500 within 30 minutes or police will be informed.",
+ok:"Hi, are we still meeting for lunch on Sunday? Let me know what time works for you."};
+
+var FAMW=/\b(beta|beti|papa|mummy|mom|mum|dad|son|daughter|bhai|didi|uncle|aunty|nana|nani|dada|dadi|grandson|granddaughter|grandma|grandpa|relative|nephew|niece|cousin)\b/;
+var EMER=/(accident|hospital|jail|police station|arrest|custody|kidnap|surgery|injured|emergency|in trouble|stuck)/;
+
+var SIG=[
+{id:"otp",w:35,hard:1,t:"It asks for a code, PIN or password. Real banks and officials never ask you to share these.",re:/(\botp\b|one[- ]time password|\bcvv\b|\bpin\b|password|verification code|passcode|card number)/},
+{id:"dig",w:35,hard:1,t:"It matches a “digital arrest” pattern. No real police or CBI officer arrests anyone over a phone or video call.",re:/(digital arrest|stay on (the )?(call|line|video)|do not disconnect|don[’']?t (disconnect|hang up)|money laundering|arrest warrant|warrant)/},
+{id:"rem",w:35,hard:1,t:"It asks you to install an app or share your screen. Scammers use this to see your bank app and take control.",re:/(anydesk|teamviewer|quicksupport|screen ?shar|remote (access|control)|install (this|the) app|download (this|the) app|\.apk)/},
+{id:"fam",w:20,t:"It says a relative is in trouble and needs help. This is a common script for voice-cloning and impersonation scams.",fn:function(s){return FAMW.test(s)&&EMER.test(s)}},
+{id:"new",w:15,t:"It says “this is my new number” or that a phone was lost or broken. Scammers use this to explain why the number is unfamiliar.",re:/(new number|changed my number|lost my phone|phone (is )?(broken|dead|lost)|save this number)/},
+{id:"mon",w:20,t:"It asks for money, or mentions a way to pay such as UPI, a transfer or gift cards.",re:/(\bupi\b|gpay|google pay|phonepe|paytm|gift card|bitcoin|crypto|bank transfer|account number|₹\s?\d|\brs\.?\s?\d|\d+\s?(lakh|thousand)|(send|transfer|pay|deposit)\b[^.]{0,40}\b(money|amount|fee))/},
+{id:"urg",w:15,t:"It pushes you to act fast. Scams use time pressure so you don’t stop to check.",re:/(urgent|immediately|right now|asap|at once|within \d+ ?(minutes|mins|hours)|last chance|final notice|today only|or else|hurry|before it(’|')?s too late)/},
+{id:"sec",w:20,t:"It tells you to keep this secret. Scammers do this so no one can warn you.",re:/(don[’']?t tell|do not tell|keep (this|it) (a )?(secret|quiet|between us)|tell no ?one|don[’']?t (inform|call) (anyone|your family)|confidential)/},
+{id:"aut",w:10,t:"It claims to be from the police, a court, a government office or a bank.",re:/(\bpolice\b|\bcbi\b|\bncb\b|customs|enforcement directorate|\brbi\b|\btrai\b|cyber ?crime|narcotics|\bcourt\b|income tax|inspector|officer)/},
+{id:"kyc",w:15,t:"It says your account will be blocked or asks you to update KYC. Banks don’t do this by message link.",re:/(\bkyc\b|account (will be |has been )?(blocked|suspended|frozen|closed)|update (your )?(pan|aadhaar)|card (blocked|expired))/},
+{id:"par",w:20,t:"It says a parcel is held or contains something illegal, and asks for a fee. This is a known courier scam.",re:/(parcel|courier|fedex|dhl|package|customs)[^.]{0,80}(drugs|illegal|seized|held|fee|duty|contraband)/},
+{id:"prz",w:15,t:"It promises a prize, a job or easy returns. Genuine offers don’t ask you to pay first.",re:/(lottery|you(’ve| have)? won|prize|lucky draw|work from home|part[- ]time job|guaranteed (returns|profit)|double your|investment (scheme|opportunity)|earn \d+)/},
+{id:"lnk",w:10,t:"It contains a link. Don’t tap it. Fake links often copy a real bank’s name.",re:/(https?:\/\/|www\.|bit\.ly|tinyurl|t\.co\/|\b[a-z0-9-]+\.(xyz|top|click|shop|online|site|icu|live|vip|cc|tk)\b)/}
+];
+
+function analyse(raw){
+var s=raw.toLowerCase(),hits=[],score=0,hard=false,has={};
+SIG.forEach(function(g){
+var ok=g.fn?g.fn(s):g.re.test(s);
+if(ok){hits.push(g);score+=g.w;has[g.id]=1;if(g.hard)hard=true}
+});
+if(hard)score=Math.max(score,60);
+if(has.mon&&(has.urg||has.sec||has.fam||has.new))score=Math.max(score,45);
+score=Math.min(100,score);
+hits.sort(function(a,b){return b.w-a.w});
+var band=score>=60?"hi":score>=25?"mid":"lo";
+return {score:score,band:band,hits:hits,fam:!!has.fam};
+}
+
+var BANDS={
+hi:{ico:"⚠",h:"High risk — pause and verify",p:"This message has several strong warning signs. Don’t act on it until you have checked through a number you already know.",c:"hi"},
+mid:{ico:"❗",h:"Potential risk — check before acting",p:"Some things here are worth a second look. Check with a trusted person before you reply, pay or tap anything.",c:"mid"},
+lo:{ico:"🔍",h:"No clear warning signs found — still verify important requests",p:"We didn’t spot common scam patterns, but this check is limited and can miss things. It does not mean the message is genuine.",c:"lo"}};
+
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+function render(r,raw){
+var B=BANDS[r.band],box=$("#result");
+box.textContent="";
+var band=el("div","band "+B.c);
+band.appendChild(el("div","ico",B.ico)).setAttribute("aria-hidden","true");
+var d=el("div");var h=el("h2",null,B.h);h.id="rh";d.appendChild(h);d.appendChild(el("p",null,B.p));band.appendChild(d);
+box.appendChild(band);
+
+var sc=el("div","score");
+sc.appendChild(document.createTextNode("Estimated risk score: "));
+sc.appendChild(el("strong",null,r.score+" out of 100"));
+var bar=el("div","bar");var i=el("i");bar.appendChild(i);sc.appendChild(bar);
+sc.appendChild(el("p","note","This is an estimate of how many warning signs we found. It is not the chance that something is a scam."));
+sc.lastChild.style.margin="8px 0 0";
+box.appendChild(sc);
+var src=el("p","note",r.ai?"Checked with fixed rules and an AI service (Google Gemini). Either can miss things or be wrong.":"Checked with fixed rules only. The AI service wasn’t available this time, so this result is more limited.");
+box.appendChild(src);
+setTimeout(function(){i.style.width=r.score+"%"},50);
+
+var c1=el("div","card");c1.appendChild(el("h3",null,"Why we say this"));
+if(r.hits.length){var ul=el("ul","pts");r.hits.slice(0,6).forEach(function(g){ul.appendChild(el("li",null,g.t))});c1.appendChild(ul)}
+else c1.appendChild(el("p",null,"We didn’t find common warning signs. Scammers can write messages that look completely normal, so still check anything that involves money or personal details."));
+box.appendChild(c1);
+
+var c2=el("div","card");c2.appendChild(el("h3",null,"What to do next"));
+var steps=r.band==="lo"?[
+"If it asks for money or personal details, check first using a phone number you already have.",
+"Never share OTPs, PINs or passwords with anyone who contacts you."]:[
+"Don’t send money. Don’t share OTPs, PINs or passwords.",
+"Stop replying. If it’s a call, hang up.",
+"Contact the person or company using a number you already have: your saved contacts, or the number on your card.",
+"Show this to a trusted family member before you do anything."];
+if(r.fam)steps.push("If a relative seems to be in trouble, call them directly. If they don’t answer, ask another family member to check.");
+if(r.band==="hi")steps.push("If money or details have already gone, call 1930 straight away.");
+var ol=el("ol","pts");steps.forEach(function(x){ol.appendChild(el("li",null,x))});c2.appendChild(ol);
+
+var snip=raw.length>220?raw.slice(0,220)+"…":raw;
+var top=r.hits.slice(0,3).map(function(g){return g.t.split(".")[0]}).join("; ");
+var msg="I got this message and I’m not sure it’s real: “"+snip+"”"+(top?" Pause Check flagged: "+top+".":"")+" I’m not sending money or codes. Can you check it with me?";
+var row=el("div","row");row.style.marginTop="14px";
+var cp=el("button","btn",null);cp.type="button";cp.textContent="Copy a message to my family";
+var cs=el("span","note");cs.setAttribute("role","status");
+cp.onclick=function(){
+function ok(){cs.textContent="Copied. Paste it into a chat with someone you trust."}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(ok,function(){cs.textContent="Couldn’t copy. Please use the WhatsApp button."})}
+else{cs.textContent="Couldn’t copy. Please use the WhatsApp button."}};
+var wa=el("a","btn");wa.textContent="Share on WhatsApp";wa.href="https://wa.me/?text="+encodeURIComponent(msg);wa.target="_blank";wa.rel="noopener";
+row.appendChild(cp);row.appendChild(wa);row.appendChild(cs);c2.appendChild(row);
+box.appendChild(c2);
+
+var hp=el("div","help");hp.appendChild(el("h3",null,"Need to report it or get help?"));
+var l=el("ul","pts");
+["National Cyber Crime Helpline: call 1930 (use it quickly if money has been sent).",
+"Report online at cybercrime.gov.in.",
+"Report suspicious calls and messages at sancharsaathi.gov.in (Chakshu).",
+"For your bank, use the number printed on your card or on the bank’s official website."].forEach(function(x){l.appendChild(el("li",null,x))});
+hp.appendChild(l);hp.appendChild(el("p","note","Please confirm these details on the official sites. They can change."));
+box.appendChild(hp);
+
+box.hidden=false;
+$("#rh").setAttribute("tabindex","-1");$("#rh").focus({preventScroll:true});
+box.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+
+function fetchAI(raw){
+var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},15000);
+return fetch("/api/analyse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:raw}),signal:ctl.signal})
+.then(function(x){return x.ok?x.json():null})
+.then(function(j){clearTimeout(t);return j&&j.risk?j:null})
+.catch(function(){clearTimeout(t);return null});
+}
+function merge(r,a){
+var floor={high:65,medium:30,low:0}[a.risk]||0;
+var score=Math.max(r.score,floor);
+var ai=(a.reasons||[]).map(function(x){return {t:x,w:99}});
+return {score:score,band:score>=60?"hi":score>=25?"mid":"lo",hits:ai.concat(r.hits),fam:r.fam,ai:true};
+}
+
+var timer=null;
+function run(){
+var raw=$("#msg").value.trim(),err=$("#err");
+err.textContent="";
+if(raw.length<8){err.textContent="Please paste a message or type what the caller said.";$("#msg").focus();return}
+var r=analyse(raw);
+$("#result").textContent="";
+var scan=$("#scan");
+var aiSettled=false,stepsDone=false,done=false;
+fetchAI(raw).then(function(a){if(a)r=merge(r,a);aiSettled=true;if(stepsDone)finish()});
+if(reduce){stepsDone=true;scan.hidden=false;$("#scanSteps").textContent="Checking…";$("#skip").onclick=finish;if(aiSettled)finish();return}
+var names=["Reading the message","Looking for pressure and secrecy","Looking for requests for money or codes","Checking for fake links and official names","Putting it together"];
+var ul=$("#scanSteps");ul.textContent="";
+names.forEach(function(n){ul.appendChild(el("li",null,n))});
+scan.hidden=false;var k=0;
+var lis=ul.querySelectorAll("li");
+function finish(){if(done)return;done=true;clearInterval(timer);scan.hidden=true;render(r,raw)}
+$("#skip").onclick=finish;
+lis[0].className="on";
+timer=setInterval(function(){
+k++;if(k>=lis.length){stepsDone=true;clearInterval(timer);if(aiSettled)finish();return}
+lis[k-1].className="";lis[k].className="on"},420);
+}
+
+$("#go").onclick=run;
+$("#clear").onclick=function(){$("#msg").value="";$("#err").textContent="";$("#result").textContent="";$("#scan").hidden=true;clearInterval(timer);$("#msg").focus()};
+document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){$("#msg").value=EX[c.dataset.ex];$("#err").textContent="";$("#msg").focus()}});
+
+var CALL=[
+{t:"Don’t send any money. Don’t say any OTP, PIN or password.",s:"Real police, banks and officials never ask for these on a call."},
+{t:"Hang up now.",s:"It’s fine to be abrupt. No real officer arrests anyone over a phone or video call, and a real relative will understand."},
+{t:"Call the person back on a number you already have saved.",s:"Don’t use a number the caller gave you, and don’t press call-back on this call."},
+{t:"Can’t reach them? Ask another family member to check the story.",s:"A familiar voice or face is not proof. Voices and faces can be copied."},
+{t:"If money or details already went, call 1930 now.",s:"That is the National Cyber Crime Helpline. Tell your bank too, using the number on your card."}];
+var ci=0,ov=$("#call"),opener=null;
+function showStep(){
+$("#prog").textContent="Step "+(ci+1)+" of "+CALL.length;
+$("#callText").textContent=CALL[ci].t;$("#callSub").textContent=CALL[ci].s;
+$("#back").disabled=ci===0;$("#back").style.opacity=ci===0?".5":"1";
+$("#next").textContent=ci===CALL.length-1?"I’m done":"Next";
+}
+function openCall(){opener=document.activeElement;ci=0;ov.hidden=false;document.body.style.overflow="hidden";showStep();$("#next").focus()}
+function closeCall(){ov.hidden=true;document.body.style.overflow="";if(opener)opener.focus()}
+$("#callBtn").onclick=openCall;
+$("#back").onclick=function(){if(ci>0){ci--;showStep()}};
+$("#next").onclick=function(){if(ci<CALL.length-1){ci++;showStep()}else closeCall()};
+$("#close").onclick=closeCall;
+document.addEventListener("keydown",function(e){
+if(ov.hidden)return;
+if(e.key==="Escape")closeCall();
+if(e.key==="Tab"){var f=ov.querySelectorAll("button:not([disabled])");var a=f[0],z=f[f.length-1];
+if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+});
+})();
+</script>
+</body>
+</html>
